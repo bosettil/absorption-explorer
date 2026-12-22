@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Absorption explorer: CO₂ into 30 wt% MEA</title>
+<meta name="claude:search" content="An interactive McCabe–Thiele diagram for a counter-current absorber taking CO₂ into 30 wt% aqueous MEA (chemical absorption). Sliders set gas composition, temperature, recovery, lean loading and solvent flow; the page steps off equilibrium stages and shows the minimum solvent flow and the rich loading. A teaching tool for absorption column design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#eceef1);--soft:light-dark(#555a62,#a7adb6);--rule:light-dark(#c9ccd1,#33363b);--acc:#ff4f00;--accText:light-dark(#c23c00,#ff8a4c);--liq:light-dark(#1f5f99,#7fb2e5);--step:light-dark(#7b8089,#80868f);--warn:light-dark(#fff1e8,#3a2418)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+h1{font-size:clamp(32px,4.5vw,48px);line-height:1.05;font-weight:600;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-solvent="mea">
+<style>
+header{max-width:1240px;margin:0 auto;padding:28px 20px 8px}
+header p{margin:8px 0 0;color:var(--soft);max-width:72ch}
+</style>
+<header>
+<h1>Absorption explorer: CO₂ into 30 wt% MEA</h1>
+<p>Separation Process Technology, Lectures 2 and 3. A counter-current absorber taking CO₂ out of flue gas into an aqueous amine. Move the sliders and watch the stages, the minimum solvent flow and the rich loading change.</p>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:12px 20px 40px;display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:20px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.out{order:-1}}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px}
+.group{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.group button{font:inherit;font-size:15px;padding:10px 14px;min-height:44px;border-radius:8px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+.group button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lbl{font-size:13px;color:var(--soft);margin:4px 0 6px}
+.ctl{margin:12px 0 0}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:15px}
+.ctl output{font-weight:600;font-variant-numeric:tabular-nums}
+.ctl[hidden],#opBox[hidden],#solventBox[hidden],#logBox[hidden]{display:none}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
+.note{font-size:13px;color:var(--soft);margin:14px 0 0}
+</style>
+<main>
+<section class="panel" aria-label="Inputs">
+<div id="solventBox"><p class="lbl">Solvent</p>
+<div class="group" role="group" aria-label="Solvent">
+<button id="mWater" aria-pressed="true">Water</button>
+<button id="mMea" aria-pressed="false">30 wt% MEA</button>
+</div></div>
+<div id="opBox" hidden><p class="lbl">MEA operating point</p>
+<div class="group" role="group" aria-label="MEA operating point">
+<button id="oTyp" aria-pressed="true">Typical: 40 °C, lean 0.20</button>
+<button id="oWarm" aria-pressed="false">Warm, high recovery: 60 °C, lean 0.30, 98 %</button>
+</div></div>
+<p class="lbl">Gas</p>
+<div class="group" role="group" aria-label="Gas presets">
+<button id="pWte" aria-pressed="true">Waste-to-energy flue gas</button>
+<button id="pBio" aria-pressed="false">Biogas, 10 bar</button>
+</div>
+<div class="ctl"><label for="y">CO₂ in the inlet gas <output id="yo"></output></label><input id="y" type="range" min="0.02" max="0.5" step="0.01" value="0.10"></div>
+<div class="ctl"><label for="p">Absorber pressure <output id="po"></output></label><input id="p" type="range" min="1" max="30" step="0.001" value="1.013"></div>
+<div class="ctl"><label for="t">Absorber temperature <output id="to"></output></label><input id="t" type="range" min="5" max="60" step="1" value="40"></div>
+<div class="ctl"><label for="r">CO₂ recovery <output id="ro"></output></label><input id="r" type="range" min="0.5" max="0.99" step="0.01" value="0.95"></div>
+<div class="ctl" id="leanCtl" hidden><label for="l">Lean loading, mol CO₂/mol MEA <output id="lo"></output></label><input id="l" type="range" min="0.05" max="0.40" step="0.01" value="0.20"></div>
+<div class="ctl"><label for="f">Solvent flow, × L_min <output id="fo"></output></label><input id="f" type="range" min="1.02" max="4" step="0.01" value="1.4"></div>
+<div class="ctl"><label for="g">Gas flow, kmol/h <output id="go"></output></label><input id="g" type="range" min="20" max="3000" step="1" value="997"></div>
+<p class="note" id="srcNote"></p>
+</section>
+
+<style>
+.out{display:flex;flex-direction:column;gap:16px}
+.read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+@media(max-width:600px){.read{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.read div{background:var(--panel);padding:14px 16px}
+.read b{display:block;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600;font-variant-numeric:tabular-nums}
+.read span{font-size:14px;color:var(--soft)}
+.read .hot b{color:var(--accText)}
+.msg{background:var(--warn);border:1px solid var(--acc);border-radius:10px;padding:10px 14px;font-size:15px;margin:0}
+.msg[hidden]{display:none}
+.chart{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:8px}
+svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--soft);padding:4px 10px 6px}
+.legend i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:6px}
+.tips{font-size:15px;color:var(--soft);margin:0;padding-left:20px}
+.tips li{margin:4px 0}
+</style>
+<section class="out" aria-label="Results">
+<div class="read">
+<div class="hot"><b id="oN">–</b><span>equilibrium stages, stepped</span></div>
+<div><b id="oK">–</b><span id="oKl">stages, Kremser</span></div>
+<div><b id="oA">–</b><span id="oAl">absorption factor A</span></div>
+<div><b id="oW">–</b><span id="oWl">water flow, t/h</span></div>
+</div>
+<p class="msg" id="msg" hidden></p>
+<div class="chart">
+<div class="group" id="logBox" hidden style="padding:6px 8px 0;margin:0" role="group" aria-label="Y axis scale"><button id="yLin" aria-pressed="true">Y axis linear</button><button id="yLog" aria-pressed="false">Y axis log: see stages near the top</button></div>
+<svg id="svg" role="img" aria-label="McCabe–Thiele diagram: equilibrium curve, operating line and stepped stages"></svg>
+<div class="legend"><span><i style="background:var(--ink)"></i>equilibrium</span><span><i style="background:var(--acc)"></i>operating line</span><span><i style="background:var(--step)"></i>stages</span><span><i style="background:var(--liq)"></i>operating line at L_min</span><span>○ pinch</span></div>
+</div>
+<ul class="tips" id="tips"></ul>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ids=['y','p','t','r','l','f','g'];
+let mode='water',logY=false;const lock=document.body.dataset.solvent||'';
+const opPresets={oTyp:{t:40,l:0.20,r:0.95,f:1.4},oWarm:{t:60,l:0.30,r:0.98,f:1.2}};
+const cw=55.1e3; // mol water per m3
+const Hbar=T=>{const k=3.3e-4*Math.exp(2400*(1/(T+273.15)-1/298.15));return cw/k/1e5};
+// Gabrielsen et al. (2005), as restated by Wang et al. (2017): p_CO2[kPa] = K th^2/(1-2th)^2, ln K = 30.96 - 10584/T - 7.187 th x_MEA
+const xMEA=(0.30/61.08)/(0.30/61.08+0.70/18.015);
+const pMEA=(th,T)=>Math.exp(30.96-10584/(T+273.15)-7.187*th*xMEA)*th*th/((1-2*th)**2);
+const fmt=(v,d)=>v.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const presets={pWte:{y:0.10,p:1.013,t:40,r:0.95,f:1.4,g:997},pBio:{y:0.40,p:10,t:20,r:0.95,f:1.4,g:45}};
+const notes={water:'Physical absorption. Henry constant of CO₂ in water from Sander (2015), corrected for temperature. Pure water fed at the top. X = mol CO₂/mol water, Y = mol CO₂/mol carrier gas.',
+ mea:'Chemical absorption in 30 wt% MEA, isothermal. Equilibrium from the explicit model of Gabrielsen et al. (2005, Ind. Eng. Chem. Res. 44, 3348), as restated by Wang et al. (2017, Greenh. Gases Sci. Technol.), meant for loadings up to about 0.48 and flue-gas conditions. X = loading, mol CO₂/mol MEA; Y = mol CO₂/mol carrier gas.'};
+const tips={water:['Push the solvent flow towards 1.02 × L_min and watch the stages run away.','Raise the pressure, or cool the water: how much less water do you need?','Switch to biogas: why does water scrubbing work there?','Now switch the solvent to MEA. How much solvent do you need instead?'],
+ mea:['How much MEA solution do you need, compared with water?','Why is less than one equilibrium stage enough, while real amine absorbers hold many metres of packing? (Lecture 2: mass-transfer rates.)','Raise the lean loading: what happens to the minimum flow, and at what point is 95 % recovery no longer possible?','Choose the warm, high-recovery operating point and switch the Y axis to log: where do the stages crowd, and why? (Lecture 3: the temperature bulge.)']};
+function model(c){
+ if(mode==='water'){const m=c.H/c.p;
+  return {Xl:0,eqY:X=>{const x=X/(1+X),yy=m*x;return yy/(1-yy)},eqX:Y=>{const yy=Y/(1+Y),x=yy/m;return x/(1-x)}};}
+ const T=c.T,P=c.p*100;
+ return {Xl:c.l,eqY:th=>{const yy=Math.min(pMEA(th,T)/P,0.9999);return yy/(1-yy)},
+  eqX:Y=>{const pp=Y/(1+Y)*P;let lo=0,hi=0.4999999;for(let k=0;k<60;k++){const mid=(lo+hi)/2;if(pMEA(mid,T)<pp)lo=mid;else hi=mid}return (lo+hi)/2}};
+}
+function calc(){
+ const c={y:+$('y').value,p:+$('p').value,T:+$('t').value,r:+$('r').value,l:+$('l').value,f:+$('f').value,G:+$('g').value};
+ c.H=Hbar(c.T);const M=model(c);Object.assign(c,M);
+ c.Yin=c.y/(1-c.y);c.Yout=c.Yin*(1-c.r);c.Gc=c.G*(1-c.y);
+ c.ok=c.eqY(c.Xl)<c.Yout;
+ if(!c.ok)return c;
+ let best=0,Yp=c.Yin;
+ for(let k=1;k<=300;k++){const Y=c.Yout+(c.Yin-c.Yout)*k/300;const d=c.eqX(Y)-c.Xl;if(d<=0)continue;const q=(Y-c.Yout)/d;if(q>best){best=q;Yp=Y}}
+ c.LGmin=best;c.Ypinch=Yp;c.LG=c.f*best;c.Xout=c.Xl+(c.Yin-c.Yout)/c.LG;
+ c.pts=[];let Yn=c.Yout,n=0;c.N=Infinity;
+ while(n<200){const Xn=c.eqX(Yn);c.pts.push([Xn,Yn]);n++;const Yx=c.Yout+c.LG*(Xn-c.Xl);if(Yx>=c.Yin){c.N=n-1+(Yin=>(Yin-Yn)/(Yx-Yn))(c.Yin);break}c.pts.push([Xn,Yx]);Yn=Yx}
+ if(mode==='water'){c.A=c.LG/(c.H/c.p);c.NK=Math.abs(c.A-1)>1e-6?Math.log((c.Yin/c.Yout)*(1-1/c.A)+1/c.A)/Math.log(c.A):c.Yin/c.Yout-1;c.sol=c.LG*c.Gc*18.015/1000}
+ else{c.sol=c.LG*c.Gc*61.08/0.30/1000;c.solMin=c.LGmin*c.Gc*61.08/0.30/1000}
+ return c;
+}
+function nice(max){const raw=max/5,e=Math.pow(10,Math.floor(Math.log10(raw)));return [1,2,2.5,5,10].find(k=>k*e>=raw)*e}
+function draw(){
+ const c=calc(),svg=$('svg'),W=Math.max(320,svg.clientWidth||700),Hh=Math.round(W*0.62);
+ svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+ const css=getComputedStyle(document.documentElement),ink=css.getPropertyValue('--ink'),acc=css.getPropertyValue('--acc'),liq=css.getPropertyValue('--liq'),stp=css.getPropertyValue('--step'),soft=css.getPropertyValue('--soft'),rule=css.getPropertyValue('--rule');
+ const fs=W<520?12:14,L=W<520?60:70,R=W-16,T=16,B=Hh-(W<520?44:52);
+ const msg=$('msg');
+ if(!c.ok){msg.hidden=false;msg.textContent='Not possible: the lean solvent is already in equilibrium with more CO₂ than the cleaned gas may contain. Lower the lean loading, or the recovery.'}
+ else msg.hidden=true;
+ const water=mode==='water';
+ const Xmax=water?c.eqX(c.Yin)*1.12:0.5,Ymax=c.Yin*1.08;
+ const e=water?Math.floor(Math.log10(Xmax)):0,sc=Math.pow(10,-e);
+ const lg=logY&&!water,Ymin=1e-4,lmin=Math.log10(Ymin),lmax=Math.log10(Ymax);
+ const px=X=>L+(R-L)*X/Xmax,py=Y=>lg?B-(B-T)*(Math.log10(Math.max(Y,Ymin))-lmin)/(lmax-lmin):B-(B-T)*Y/Ymax;
+ let s='';
+ const xs=nice(Xmax*sc),ys=nice(Ymax);
+ for(let v=0;v<=Xmax*sc+1e-9;v+=xs){const x=px(v/sc);s+=`<line x1="${x}" y1="${T}" x2="${x}" y2="${B}" stroke="${rule}" stroke-width="1"/><text x="${x}" y="${B+fs+6}" font-size="${fs}" text-anchor="middle" fill="${soft}">${+v.toFixed(2)}</text>`}
+ const yt=lg?[1e-4,1e-3,1e-2,1e-1].filter(v=>v<=Ymax):[];if(!lg)for(let v=0;v<=Ymax+1e-9;v+=ys)yt.push(v);
+ for(const v of yt){const yv=py(v);s+=`<line x1="${L}" y1="${yv}" x2="${R}" y2="${yv}" stroke="${rule}" stroke-width="1"/><text x="${L-8}" y="${yv+4}" font-size="${fs}" text-anchor="end" fill="${soft}">${lg?String(v):+v.toFixed(3)}</text>`}
+ const sup=String(Math.abs(e)).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');
+ const xl=water?`X, mol CO₂ / mol water (× 10${e<0?'⁻':''}${sup})`:'X, loading, mol CO₂ / mol MEA';
+ s+=`<text x="${(L+R)/2}" y="${Hh-6}" font-size="${fs}" text-anchor="middle" fill="${soft}">${xl}</text>`;
+ s+=`<text transform="translate(${fs+2},${(T+B)/2}) rotate(-90)" font-size="${fs}" text-anchor="middle" fill="${soft}">${W<520?'Y':'Y, mol CO₂ / mol carrier gas'}</text>`;
+ let d='';const x0=water?0:0.001,nn=160;for(let k=0;k<=nn;k++){const X=x0+(Xmax-x0)*k/nn,Y=Math.min(c.eqY(X),Ymax*1.5);if(lg&&Y<Ymin)continue;d+=(d?'L':'M')+px(X).toFixed(1)+' '+py(Y).toFixed(1)}
+ s+=`<clipPath id="cl"><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"/></clipPath><g clip-path="url(#cl)"><path d="${d}" fill="none" stroke="${ink}" stroke-width="2.5"/>`;
+ if(c.ok){
+  const Xpm=c.Xl+(c.Yin-c.Yout)/c.LGmin;
+  const seg=(x1,y1,x2,y2)=>{let d='';for(let k=0;k<=60;k++){const t=k/60;d+=(k?'L':'M')+px(x1+(x2-x1)*t).toFixed(1)+' '+py(y1+(y2-y1)*t).toFixed(1)}return d};
+  s+=`<path d="${seg(c.Xl,c.Yout,Xpm,c.Yin)}" fill="none" stroke="${liq}" stroke-width="2" stroke-dasharray="6 5"/>`;
+  let sd=`M${px(c.Xl)} ${py(c.Yout)}`;for(const [X,Y] of c.pts)sd+=`L${px(X).toFixed(1)} ${py(Y).toFixed(1)}`;
+  s+=`<path d="${sd}" fill="none" stroke="${stp}" stroke-width="1.5"/>`;
+  s+=`<path d="${seg(c.Xl,c.Yout,c.Xout,c.Yin)}" fill="none" stroke="${acc}" stroke-width="3"/></g>`;
+  s+=`<circle cx="${px(c.eqX(c.Ypinch))}" cy="${py(c.Ypinch)}" r="6" fill="none" stroke="${ink}" stroke-width="2"/>`;
+ } else s+='</g>';
+ s+=`<line x1="${L}" y1="${B}" x2="${R}" y2="${B}" stroke="${ink}"/><line x1="${L}" y1="${T}" x2="${L}" y2="${B}" stroke="${ink}"/>`;
+ svg.innerHTML=s;
+ const dash='–';
+ $('oN').textContent=!c.ok?dash:isFinite(c.N)?fmt(c.N,1):'> 100';
+ $('oKl').textContent=water?'stages, Kremser':'Kremser: not valid, curved equilibrium';
+ $('oK').textContent=!c.ok?dash:water?(isFinite(c.NK)&&c.NK>0?fmt(c.NK,1):dash):'n/a';
+ $('oAl').textContent=water?'absorption factor A':'rich loading, mol/mol';
+ $('oA').textContent=!c.ok?dash:water?fmt(c.A,2):fmt(c.Xout,2);
+ $('oWl').textContent=water?'water flow, t/h':'MEA solution, t/h';
+ $('oW').textContent=!c.ok?dash:c.sol>=1000?fmt(Math.round(c.sol/100)*100,0):fmt(c.sol,c.sol<100?1:0);
+}
+function update(){
+ $('yo').textContent=Math.round($('y').value*100)+' %';$('po').textContent=(+$('p').value).toFixed(1)+' bar';$('to').textContent=$('t').value+' °C';
+ $('ro').textContent=Math.round($('r').value*100)+' %';$('lo').textContent=(+$('l').value).toFixed(2);$('fo').textContent=(+$('f').value).toFixed(2);$('go').textContent=(+$('g').value).toLocaleString('en-US');
+ draw();
+}
+function setMode(m){if(lock&&lock!=='both')m=lock;mode=m;$('opBox').hidden=m!=='mea';$('logBox').hidden=m!=='mea';$('mWater').setAttribute('aria-pressed',m==='water');$('mMea').setAttribute('aria-pressed',m==='mea');$('leanCtl').hidden=m!=='mea';
+ $('srcNote').textContent=notes[m];$('tips').innerHTML=tips[m].map(t=>'<li>'+t+'</li>').join('');update()}
+function setOp(id){const s=opPresets[id];for(const k in s)$(k).value=s[k];for(const b of ['oTyp','oWarm'])$(b).setAttribute('aria-pressed',b===id);update()}
+function setLog(v){logY=v;$('yLin').setAttribute('aria-pressed',!v);$('yLog').setAttribute('aria-pressed',v);draw()}
+function setPreset(id){const s=presets[id];for(const k in s)$(k).value=s[k];for(const b of ['pWte','pBio'])$(b).setAttribute('aria-pressed',b===id);update()}
+for(const k of ids)$(k).addEventListener('input',()=>{for(const b of ['oTyp','oWarm'])$(b).setAttribute('aria-pressed','false');if(k!=='f'&&k!=='l')for(const b of ['pWte','pBio'])$(b).setAttribute('aria-pressed','false');update()});
+$('pWte').addEventListener('click',()=>setPreset('pWte'));$('pBio').addEventListener('click',()=>setPreset('pBio'));
+$('mWater').addEventListener('click',()=>setMode('water'));$('oTyp').addEventListener('click',()=>setOp('oTyp'));$('oWarm').addEventListener('click',()=>setOp('oWarm'));$('yLin').addEventListener('click',()=>setLog(false));$('yLog').addEventListener('click',()=>setLog(true));$('mMea').addEventListener('click',()=>setMode('mea'));
+const ro=new ResizeObserver(draw);ro.observe($('svg'));
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(lock&&lock!=='both')$('solventBox').hidden=true;if(lock==='mea')$('pBio').hidden=true;
+setMode(lock==='mea'?'mea':'water');
+}
+</script>
+</body>
+</html>
