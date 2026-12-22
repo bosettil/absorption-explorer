@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Absorption I · Vote</title>
+<meta name="description" content="In-class vote questions for Absorption I, Separation Process Technology: pick an answer, hold up your phone, then check the explanation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f6f6f7,#1d1f22);--ink:light-dark(#111214,#eceef1);--soft:light-dark(#555a62,#a7adb6);--rule:light-dark(#c9ccd1,#33363b);--acc:#ff4f00;--ok:light-dark(#0b6b4f,#5fd3a8);--no:light-dark(#a8321a,#ff8a6b)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Geist,system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--soft)}
+.top a{color:inherit}
+nav{display:flex;gap:6px}
+nav a{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--rule);color:var(--ink);text-decoration:none;font-weight:600}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h1{font-size:clamp(22px,5.5vw,30px);line-height:1.2;font-weight:600;margin:18px 0 14px}
+img.fig{width:100%;height:auto;border-radius:10px;border:1px solid var(--rule);background:#F6F4EE;margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;font-size:18px;padding:14px 16px;min-height:60px;border-radius:12px;border:2px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+.opt b{flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;font-size:20px;color:#111214}
+.opt:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.vote{display:none;margin-top:4px;border-radius:18px;padding:22px 18px;text-align:center;color:#111214}
+.vote .big{font-size:min(42vw,220px);line-height:1;font-weight:700}
+.vote p{margin:6px 0 0;font-size:18px;font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{font:inherit;font-size:16px;padding:12px 16px;min-height:48px;border-radius:10px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hint{font-size:14px;color:var(--soft);margin:8px 0 0}
+.ans{display:none;margin-top:16px;background:var(--panel);border:1px solid var(--rule);border-left:5px solid var(--acc);border-radius:12px;padding:16px 18px}
+.ans h2{font-size:22px;margin:0 0 6px}
+.ans p{margin:8px 0 0}
+.ans ul{margin:8px 0 0;padding-left:20px}
+.ans li{margin:4px 0}
+.verdict{font-weight:600}
+.verdict.ok{color:var(--ok)}.verdict.no{color:var(--no)}
+.next{margin-top:22px}
+body.voted .opts,body.voted .qfig{display:none}
+body.voted .vote{display:block}
+body.revealed .ans{display:block}
+footer{margin-top:28px;font-size:13px;color:var(--soft)}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><span>Absorption I · vote</span><nav id="nav" aria-label="Questions"></nav></div>
+<h1 id="q"></h1>
+<div class="qfig" id="fig"></div>
+<div class="opts" id="opts" role="group" aria-label="Answers"></div>
+<div class="vote" id="vote" aria-live="polite"><div class="big" id="voteLetter"></div><p id="voteText"></p><p>Hold up your phone so the lecturer can see the room.</p></div>
+<div class="row" id="after" hidden>
+<button class="btn" id="change">Change my vote</button>
+<button class="btn main" id="reveal">Show the answer</button>
+</div>
+<p class="hint" id="hintReveal" hidden>Open the answer only once your lecturer has revealed it in class.</p>
+<section class="ans" id="ans" aria-live="polite"></section>
+<div class="row next"><a class="btn" id="prev" href="#">← Previous</a><a class="btn" id="nextQ" href="#">Next question →</a></div>
+<footer>Separation Process Technology · Energy and Process Systems Engineering, ETH Zürich. Nothing you tap here is sent anywhere or stored. <a href="../">Absorption explorer</a></footer>
+</main>
+<script>
+{
+const Q=[
+ {q:'Both scrubbers could use water. Why is HCl easy to wash out of the flue gas, and CO₂ is not?',
+  o:['HCl molecules are smaller','HCl is far more soluble in water','There is more HCl than CO₂ in the flue gas','CO₂ reacts with water, HCl does not'],a:1,
+  e:'HCl dissolves and dissociates almost completely, so water takes up a lot of it. CO₂ dissolves only physically, and poorly: Henry’s law tells you how poorly.',
+  w:{0:'Molecular size is not what sets the solubility of a gas.',2:'The opposite is true: HCl is at the ppm level, CO₂ is about 10 % of the flue gas.',3:'CO₂ forms a little carbonic acid, but HCl is the one that dissociates fully.'}},
+ {q:'For CO₂ in water, H rises from 1,670 bar at 25 °C to 2,450 bar at 40 °C. How do you run the absorber, and the desorber?',
+  o:['Absorber cold, high pressure; desorber hot, low pressure','Absorber hot, low pressure; desorber cold, high pressure','Both cold and at high pressure','Only the pressure matters, not the temperature'],a:0,
+  e:'From Henry’s law, x* = y p / H: a higher pressure and a lower H (colder) put more CO₂ into the liquid. To get it out again, do the opposite.',
+  w:{1:'This is the reverse: it would push CO₂ out in the absorber and keep it in the desorber.',2:'Then the desorber would hold on to the CO₂ instead of releasing it.',3:'H depends strongly on temperature: it rises by almost half between 25 and 40 °C.'}},
+ {q:'Two stages, the same total solvent. Which wiring leaves the least CO₂ in the gas?',fig:'wiring.png',figAlt:'Two equilibrium stages wired three ways: a co-current, both streams flow down through stage 1 then stage 2; b cross-current, gas flows up through both stages and half the solvent is fed to each; c counter-current, gas flows up and solvent flows down.',
+  o:['co-current','cross-current','counter-current','all the same'],a:2,
+  e:'In counter-current flow the cleanest gas meets the freshest solvent at the top, so there is a driving force at both ends. With an absorption factor A = 1.5, the CO₂ left in the gas is about 40 % co-current, 33 % cross-current and 21 % counter-current.',
+  w:{0:'The streams leaving stage 1 are already in equilibrium, so stage 2 does nothing: co-current is never better than one stage.',1:'Better than co-current, but each stage gets only half of the fresh solvent.',3:'The wiring decides how close each stage gets to equilibrium with fresh solvent.'},
+  pi:true},
+ {q:'A = 0.8, and you may build as many stages as you like. What is the best recovery you can reach?',
+  o:['20 %','80 %','95 %','100 %'],a:1,
+  e:'For A below 1 the recovery tends to A as the number of stages grows: the liquid cannot carry away more CO₂ than A allows, however tall the column. High recovery needs A above 1, which is why L must exceed L_min.',
+  w:{0:'20 % is what stays in the gas, not what is recovered.',2:'95 % needs A above 0.95, whatever the number of stages.',3:'100 % would need infinitely many stages and A above 1.'}}
+];
+const COL=['#E69F00','#56B4E9','#2BB58A','#E08DBA'],L='ABCD';
+const $=id=>document.getElementById(id);
+let n=parseInt(new URLSearchParams(location.search).get('q'),10);if(!(n>=1&&n<=Q.length))n=1;
+const it=Q[n-1];let pick=-1;
+document.title=`Absorption I · Vote ${n}`;
+$('nav').innerHTML=Q.map((_,i)=>`<a href="?q=${i+1}"${i+1===n?' aria-current="page"':''}>${i+1}</a>`).join('');
+$('q').textContent=it.q;
+if(it.fig)$('fig').innerHTML=`<img class="fig" src="${it.fig}" alt="${it.figAlt}">`;
+$('opts').innerHTML=it.o.map((t,i)=>`<button class="opt" data-i="${i}"><b style="background:${COL[i]}">${L[i]}</b><span>${t}</span></button>`).join('');
+for(const b of document.querySelectorAll('.opt'))b.onclick=()=>vote(+b.dataset.i);
+function vote(i){pick=i;const v=$('vote');v.style.background=COL[i];$('voteLetter').textContent=L[i];$('voteText').textContent=it.o[i];
+ document.body.classList.add('voted');$('after').hidden=false;$('hintReveal').hidden=document.body.classList.contains('revealed');if(document.body.classList.contains('revealed'))showAns();window.scrollTo({top:0,behavior:'smooth'})}
+$('change').onclick=()=>{document.body.classList.remove('voted');$('after').hidden=true;$('hintReveal').hidden=!it.pi||document.body.classList.contains('revealed')};
+$('reveal').onclick=()=>{document.body.classList.add('revealed');$('hintReveal').hidden=true;showAns();$('ans').scrollIntoView({behavior:'smooth',block:'start'})};
+function showAns(){
+ const ok=pick===it.a;
+ let h=`<h2>Answer ${L[it.a]}: ${it.o[it.a]}</h2>`;
+ if(pick>=0)h+=`<p class="verdict ${ok?'ok':'no'}">${ok?'Your vote was right.':`You voted ${L[pick]}.`}</p>`;
+ h+=`<p>${it.e}</p>`;
+ const w=Object.entries(it.w);if(w.length)h+='<ul>'+w.map(([k,t])=>`<li><b>${L[k]}</b>: ${t}</li>`).join('')+'</ul>';
+ $('ans').innerHTML=h;
+}
+if(it.pi){$('hintReveal').textContent='Vote alone first, then argue with your neighbour and vote again. Open the answer only once your lecturer has revealed it.';$('hintReveal').hidden=false}
+$('prev').href=n>1?`?q=${n-1}`:'../';$('prev').textContent=n>1?'← Previous':'← Explorer';
+$('nextQ').href=n<Q.length?`?q=${n+1}`:'../water/';$('nextQ').textContent=n<Q.length?'Next question →':'Open the water explorer →';
+}
+</script>
+</body>
+</html>

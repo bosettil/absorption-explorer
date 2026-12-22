@@ -4,6 +4,8 @@ Interactive McCabe–Thiele diagrams for a counter-current CO₂ absorber, made 
 
 - **[CO₂ into water](https://bosettil.github.io/absorption-explorer/water/)**: Lecture 1, physical absorption
 - **[CO₂ into 30 wt% MEA](https://bosettil.github.io/absorption-explorer/amine/)**: Lectures 2 and 3, chemical absorption
+- **[Vote questions](https://bosettil.github.io/absorption-explorer/quiz/)**: the in-class questions of Lecture 1 (`quiz/?q=1` to `?q=4`). Students pick an answer and hold up their phone: the screen turns the colour of their letter, so the lecturer sees the spread of the room. The answer opens on request. Nothing is sent or stored.
+- **[Feedback](https://bosettil.github.io/absorption-explorer/feedback/?l=1)**: forwards to each lecture's anonymous feedback form. Paste the form links into `FORMS` at the top of `feedback/index.html`; the QR codes on the slides stay the same.
 
 Each page is a single self-contained HTML file: it runs in any browser, also offline, with no installation.
 
