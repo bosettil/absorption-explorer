@@ -20,8 +20,11 @@ h1{font-size:clamp(32px,4.5vw,48px);line-height:1.05;font-weight:600;margin:0}
 <style>
 header{max-width:1240px;margin:0 auto;padding:28px 20px 8px}
 header p{margin:8px 0 0;color:var(--soft);max-width:72ch}
+.home{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;margin:0 0 12px;border:1px solid var(--rule);border-radius:999px;color:var(--ink);text-decoration:none;font-size:15px}
+.home:hover,.home:focus-visible{border-color:var(--acc);outline:none}
 </style>
 <header>
+<a class="home" href="https://bosettil.github.io/absorption-explorer/">← Start page: water, MEA, vote questions</a>
 <h1>Absorption explorer: CO₂ into 30 wt% MEA</h1>
 <p>Separation Process Technology, Lectures 2 and 3. A counter-current absorber taking CO₂ out of flue gas into an aqueous amine. Move the sliders and watch the stages, the minimum solvent flow and the rich loading change.</p>
 </header>
@@ -34,7 +37,7 @@ main .read{grid-template-columns:repeat(4,minmax(0,1fr))!important}main .read di
 main .chart{padding:4px}main .legend{font-size:13px;gap:10px;padding:2px 6px 4px}main .msg{font-size:14px;padding:8px 10px}
 main #logBox button{min-height:36px;padding:6px 10px;font-size:14px}}
 @media(max-width:860px) and (max-height:520px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
-.out{order:0;top:0;max-height:100vh;overflow:auto}main .read b{font-size:17px}main .read span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header{padding:12px 20px 0}header p{display:none}}
+.out{order:0;top:0;max-height:100vh;overflow:auto}main .read b{font-size:17px}main .read span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header{padding:12px 20px 0}header p{display:none}.home{margin:0 0 6px;min-height:34px;padding:4px 12px;font-size:14px}}
 .panel{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px}
 .group{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .group button{font:inherit;font-size:15px;padding:10px 14px;min-height:44px;border-radius:8px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
