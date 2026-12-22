@@ -28,7 +28,13 @@ header p{margin:8px 0 0;color:var(--soft);max-width:72ch}
 
 <style>
 main{max-width:1240px;margin:0 auto;padding:12px 20px 40px;display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:20px}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.out{order:-1}}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);gap:12px}
+.out{order:-1;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 10px;gap:8px;box-shadow:0 8px 12px -10px rgba(0,0,0,.35)}
+main .read{grid-template-columns:repeat(4,minmax(0,1fr))!important}main .read div{padding:8px 10px}main .read b{font-size:clamp(17px,5vw,22px);white-space:nowrap}main .read span{font-size:13px;line-height:1.25;display:block}
+main .chart{padding:4px}main .legend{font-size:13px;gap:10px;padding:2px 6px 4px}main .msg{font-size:14px;padding:8px 10px}
+main #logBox button{min-height:36px;padding:6px 10px;font-size:14px}}
+@media(max-width:860px) and (max-height:520px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+.out{order:0;top:0;max-height:100vh;overflow:auto}main .read b{font-size:17px}main .read span{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header{padding:12px 20px 0}header p{display:none}}
 .panel{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:18px}
 .group{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .group button{font:inherit;font-size:15px;padding:10px 14px;min-height:44px;border-radius:8px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer}
@@ -72,7 +78,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc);margin:0}
 <style>
 .out{display:flex;flex-direction:column;gap:16px}
 .read{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
-@media(max-width:600px){.read{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .read div{background:var(--panel);padding:14px 16px}
 .read b{display:block;font-size:clamp(26px,3.4vw,40px);line-height:1.05;font-weight:600;font-variant-numeric:tabular-nums}
 .read span{font-size:14px;color:var(--soft)}
@@ -85,23 +91,24 @@ svg{display:block;width:100%;height:auto}
 .legend i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:6px}
 .tips{font-size:15px;color:var(--soft);margin:0;padding-left:20px}
 .tips li{margin:4px 0}
+.tipbox{max-width:1240px;margin:0 auto;padding:0 20px 40px}
 </style>
 <section class="out" aria-label="Results">
 <div class="read">
-<div class="hot"><b id="oN">–</b><span>equilibrium stages, stepped</span></div>
+<div class="hot"><b id="oN">–</b><span id="oNl">equilibrium stages, stepped</span></div>
 <div><b id="oK">–</b><span id="oKl">stages, Kremser</span></div>
 <div><b id="oA">–</b><span id="oAl">absorption factor A</span></div>
 <div><b id="oW">–</b><span id="oWl">water flow, t/h</span></div>
 </div>
 <p class="msg" id="msg" hidden></p>
 <div class="chart">
-<div class="group" id="logBox" hidden style="padding:6px 8px 0;margin:0" role="group" aria-label="Y axis scale"><button id="yLin" aria-pressed="true">Y axis linear</button><button id="yLog" aria-pressed="false">Y axis log: see stages near the top</button></div>
+<div class="group" id="logBox" hidden style="padding:6px 8px 0;margin:0" role="group" aria-label="Y axis scale"><span style="align-self:center;font-size:14px;color:var(--soft)">Y axis</span><button id="yLin" aria-pressed="true">linear</button><button id="yLog" aria-pressed="false">log</button></div>
 <svg id="svg" role="img" aria-label="McCabe–Thiele diagram: equilibrium curve, operating line and stepped stages"></svg>
-<div class="legend"><span><i style="background:var(--ink)"></i>equilibrium</span><span><i style="background:var(--acc)"></i>operating line</span><span><i style="background:var(--step)"></i>stages</span><span><i style="background:var(--liq)"></i>operating line at L_min</span><span>○ pinch</span></div>
+<div class="legend"><span><i style="background:var(--ink)"></i>equilibrium</span><span><i style="background:var(--acc)"></i>operating line</span><span><i style="background:var(--step)"></i>stages</span><span><i style="background:var(--liq)"></i>at L_min</span><span>○ pinch</span></div>
 </div>
-<ul class="tips" id="tips"></ul>
 </section>
 </main>
+<section class="tipbox" aria-label="Things to try"><p class="lbl">Things to try</p><ul class="tips" id="tips"></ul></section>
 
 <script>
 {
@@ -119,7 +126,7 @@ const presets={pWte:{y:0.10,p:1.013,t:40,r:0.95,f:1.4,g:997},pBio:{y:0.40,p:10,t
 const notes={water:'Physical absorption. Henry constant of CO₂ in water from Sander (2015), corrected for temperature. Pure water fed at the top. X = mol CO₂/mol water, Y = mol CO₂/mol carrier gas.',
  mea:'Chemical absorption in 30 wt% MEA, isothermal. Equilibrium from the explicit model of Gabrielsen et al. (2005, Ind. Eng. Chem. Res. 44, 3348), as restated by Wang et al. (2017, Greenh. Gases Sci. Technol.), meant for loadings up to about 0.48 and flue-gas conditions. X = loading, mol CO₂/mol MEA; Y = mol CO₂/mol carrier gas.'};
 const tips={water:['Push the solvent flow towards 1.02 × L_min and watch the stages run away.','Raise the pressure, or cool the water: how much less water do you need?','Switch to biogas: why does water scrubbing work there?','Now switch the solvent to MEA. How much solvent do you need instead?'],
- mea:['How much MEA solution do you need, compared with water?','Why is less than one equilibrium stage enough, while real amine absorbers hold many metres of packing? (Lecture 2: mass-transfer rates.)','Raise the lean loading: what happens to the minimum flow, and at what point is 95 % recovery no longer possible?','Choose the warm, high-recovery operating point and switch the Y axis to log: where do the stages crowd, and why? (Lecture 3: the temperature bulge.)']};
+ mea:['How much MEA solution do you need, compared with water?','Why is less than one equilibrium stage enough, while real amine absorbers hold many metres of packing? (Lecture 2: mass-transfer rates.)','Raise the lean loading: what happens to the minimum flow, and at what point is 95 % recovery no longer possible?','Choose the warm, high-recovery operating point and switch the Y axis to log to see the stages near the top: where do they crowd, and why? (Lecture 3: the temperature bulge.)']};
 function model(c){
  if(mode==='water'){const m=c.H/c.p;
   return {Xl:0,eqY:X=>{const x=X/(1+X),yy=m*x;return yy/(1-yy)},eqX:Y=>{const yy=Y/(1+Y),x=yy/m;return x/(1-x)}};}
@@ -144,7 +151,7 @@ function calc(){
 }
 function nice(max){const raw=max/5,e=Math.pow(10,Math.floor(Math.log10(raw)));return [1,2,2.5,5,10].find(k=>k*e>=raw)*e}
 function draw(){
- const c=calc(),svg=$('svg'),W=Math.max(320,svg.clientWidth||700),Hh=Math.round(W*0.62);
+ const c=calc(),svg=$('svg'),W=Math.max(280,svg.clientWidth||700),narrow=matchMedia('(max-width:860px)').matches,Hh=narrow?Math.max(170,Math.min(Math.round(W*0.62),Math.round(innerHeight*(innerHeight<520?0.5:0.36)))):Math.round(W*0.62);
  svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
  const css=getComputedStyle(document.documentElement),ink=css.getPropertyValue('--ink'),acc=css.getPropertyValue('--acc'),liq=css.getPropertyValue('--liq'),stp=css.getPropertyValue('--step'),soft=css.getPropertyValue('--soft'),rule=css.getPropertyValue('--rule');
  const fs=W<520?12:14,L=W<520?60:70,R=W-16,T=16,B=Hh-(W<520?44:52);
@@ -180,12 +187,14 @@ function draw(){
  svg.innerHTML=s;
  const dash='–';
  $('oN').textContent=!c.ok?dash:isFinite(c.N)?fmt(c.N,1):'> 100';
- $('oKl').textContent=water?'stages, Kremser':'Kremser: not valid, curved equilibrium';
+ const sm=matchMedia('(max-width:860px)').matches;
+ $('oNl').textContent=sm?'stages':'equilibrium stages, stepped';
+ $('oKl').textContent=sm?'Kremser':water?'stages, Kremser':'Kremser: not valid, curved equilibrium';
  $('oK').textContent=!c.ok?dash:water?(isFinite(c.NK)&&c.NK>0?fmt(c.NK,1):dash):'n/a';
- $('oAl').textContent=water?'absorption factor A':'rich loading, mol/mol';
+ $('oAl').textContent=water?(sm?'A':'absorption factor A'):(sm?'rich loading':'rich loading, mol/mol');
  $('oA').textContent=!c.ok?dash:water?fmt(c.A,2):fmt(c.Xout,2);
- $('oWl').textContent=water?'water flow, t/h':'MEA solution, t/h';
- $('oW').textContent=!c.ok?dash:c.sol>=1000?fmt(Math.round(c.sol/100)*100,0):fmt(c.sol,c.sol<100?1:0);
+ $('oWl').textContent=water?(sm?'water, t/h':'water flow, t/h'):(sm?'solution, t/h':'MEA solution, t/h');
+ $('oW').textContent=!c.ok?dash:c.sol>=1000?(sm&&c.sol>=10000?fmt(c.sol/1000,1)+'k':fmt(Math.round(c.sol/100)*100,0)):fmt(c.sol,c.sol<100?1:0);
 }
 function update(){
  $('yo').textContent=Math.round($('y').value*100)+' %';$('po').textContent=(+$('p').value).toFixed(1)+' bar';$('to').textContent=$('t').value+' °C';
@@ -200,7 +209,7 @@ function setPreset(id){const s=presets[id];for(const k in s)$(k).value=s[k];for(
 for(const k of ids)$(k).addEventListener('input',()=>{for(const b of ['oTyp','oWarm'])$(b).setAttribute('aria-pressed','false');if(k!=='f'&&k!=='l')for(const b of ['pWte','pBio'])$(b).setAttribute('aria-pressed','false');update()});
 $('pWte').addEventListener('click',()=>setPreset('pWte'));$('pBio').addEventListener('click',()=>setPreset('pBio'));
 $('mWater').addEventListener('click',()=>setMode('water'));$('oTyp').addEventListener('click',()=>setOp('oTyp'));$('oWarm').addEventListener('click',()=>setOp('oWarm'));$('yLin').addEventListener('click',()=>setLog(false));$('yLog').addEventListener('click',()=>setLog(true));$('mMea').addEventListener('click',()=>setMode('mea'));
-const ro=new ResizeObserver(draw);ro.observe($('svg'));
+const ro=new ResizeObserver(draw);ro.observe($('svg'));addEventListener('resize',draw);
 new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 if(lock&&lock!=='both')$('solventBox').hidden=true;if(lock==='mea')$('pBio').hidden=true;
 setMode(lock==='mea'?'mea':'water');
