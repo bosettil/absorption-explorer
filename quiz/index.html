@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Absorption I · Vote</title>
-<meta name="description" content="In-class vote questions for Absorption I, Separation Process Technology: pick an answer, hold up your phone, then check the explanation.">
+<title>Absorption · Vote</title>
+<meta name="description" content="In-class vote questions for the absorption lectures (I to III), Separation Process Technology: pick an answer, hold up your phone, then check the explanation.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
 <style>
@@ -15,8 +15,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Geist,system-u
 main{max-width:720px;margin:0 auto;padding:20px 16px 48px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--soft)}
 .top a{color:inherit}
-nav{display:flex;gap:6px}
-nav a{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;border:1px solid var(--rule);color:var(--ink);text-decoration:none;font-weight:600}
+nav{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+nav a{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;font-size:14px;border-radius:50%;border:1px solid var(--rule);color:var(--ink);text-decoration:none;font-weight:600}
 nav a[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 h1{font-size:clamp(22px,5.5vw,30px);line-height:1.2;font-weight:600;margin:18px 0 14px}
 img.fig{width:100%;height:auto;border-radius:10px;border:1px solid var(--rule);background:#F6F4EE;margin:0 0 14px}
@@ -48,7 +48,7 @@ footer a{color:inherit}
 </head>
 <body>
 <main>
-<div class="top"><span>Absorption I · vote</span><nav id="nav" aria-label="Questions"></nav></div>
+<div class="top"><span>Absorption · vote</span><nav id="nav" aria-label="Questions"></nav></div>
 <h1 id="q"></h1>
 <div class="qfig" id="fig"></div>
 <div class="opts" id="opts" role="group" aria-label="Answers"></div>
@@ -81,13 +81,42 @@ const Q=[
  {q:'A = 0.8, and you may build as many stages as you like. What is the best recovery you can reach?',
   o:['20 %','80 %','95 %','100 %'],a:1,
   e:'For A below 1 the recovery tends to A as the number of stages grows: the liquid cannot carry away more CO₂ than A allows, however tall the column. High recovery needs A above 1, which is why L must exceed L_min.',
-  w:{0:'20 % is what stays in the gas, not what is recovered.',2:'95 % needs A above 0.95, whatever the number of stages.',3:'100 % would need infinitely many stages and A above 1.'}}
+  w:{0:'20 % is what stays in the gas, not what is recovered.',2:'95 % needs A above 0.95, whatever the number of stages.',3:'100 % would need infinitely many stages and A above 1.'}},
+ {q:'Chemical absorption beats water at low partial pressure. What is the price?',
+  o:['The solvent is less selective for CO₂','Regeneration needs heat to reverse the reaction','Mass transfer is slower than in water','It holds less CO₂ at low partial pressure'],a:1,
+  e:'The reaction that binds CO₂ so well at 10 kPa has to be reversed in the stripper, and that takes heat: about 85 kJ per mol of CO₂ for MEA, more than half of the reboiler steam. The capacity is also capped by the stoichiometry, and amines slowly degrade.',
+  w:{0:'The opposite: the reaction is selective for acid gases such as CO₂, H₂S and SO₂; N₂ and O₂ do not react.',2:'The reaction speeds mass transfer up, because CO₂ is used up inside the liquid film.',3:'At 10 kPa the amine holds about a thousand times more CO₂ per kg than water.'}},
+ {q:'Why can MEA take up at most about 0.5 mol CO₂ per mol of amine when it forms carbamate?',
+  o:['Each CO₂ uses two MEA molecules: one forms the carbamate, the other takes up the proton','Only half of the MEA dissolves in water','The equilibrium constant of the reaction is 0.5','The second amine group of MEA is blocked'],a:0,
+  e:'CO₂ + 2 RNH₂ ⇌ RNHCOO⁻ + RNH₃⁺. Above 0.5 the carbamate route is used up and only the weak bicarbonate route is left, so the equilibrium curve shoots up near 0.5 and rich loadings stay below it.',
+  w:{1:'MEA mixes with water in any proportion.',2:'An equilibrium constant does not set a stoichiometric limit.',3:'MEA has only one amine group, next to an alcohol group.'}},
+ {q:'Where does most of the reboiler heat go in an MEA plant?',
+  o:['Heating the solvent up to stripper temperature','Reversing the reaction (heat of absorption)','Making the steam that leaves with the CO₂','Pumping the solvent'],a:1,
+  e:'For our plant: about 1.9 of 3.6 GJ per tonne of CO₂ reverse the reaction, 0.9 GJ leave the stripper top as steam with the CO₂, and 0.7 GJ heat the solvent.',
+  w:{0:'About 20 %: the lean/rich heat exchanger recovers most of this heat.',2:'About a quarter: the water vapour that leaves the stripper top with the CO₂.',3:'Pumping uses electricity, and only a small amount.'}},
+ {q:'You send twice the flue gas through the same packed column. K_G a is set by the liquid side and does not change. To keep 95 % capture, the packed height must…',
+  o:['stay the same','double','halve','grow by √2'],a:1,
+  e:'HTU = Ġ / (K_y a S) doubles with the gas flow. NTU depends only on the specification and the equilibrium, so it stays the same, and H = HTU × NTU doubles. At twice the gas velocity the column would also flood: the diameter has to grow too.',
+  w:{0:'NTU stays the same, but each transfer unit now has twice as much gas to treat.',2:'More gas per square metre needs more height, not less.',3:'HTU is proportional to the gas flow; nothing here goes with a square root.'},
+  pi:true},
+ {q:'Water case: A = 1.48 and 5.4 ideal stages. Each real tray reaches a Murphree efficiency of 50 %. How many real trays do you need?',
+  o:['About 5.4: efficiency does not change the count','Exactly twice: 10.8','More than twice','Fewer than twice'],a:2,
+  e:'Stepping to the pseudo-equilibrium line gives 11.8 trays. For straight lines the overall efficiency is E_O = ln[1 + E_MV (1/A − 1)] / ln(1/A) = 0.45, lower than E_MV when A > 1.',
+  w:{0:'Each real tray does only part of what an ideal stage does.',1:'Only when the operating and equilibrium lines are parallel (A = 1) does the overall efficiency equal E_MV.',3:'With A > 1 the overall efficiency is below E_MV, not above it.'}},
+ {q:'In our amine absorber, where is the liquid hottest?',
+  o:['At the top, where the lean solvent enters','Inside the column, at a bulge','At the bottom, where the rich solvent leaves','The same everywhere'],a:1,
+  e:'The reaction heats the liquid, the cold flue gas cools it again near the bottom, and evaporating water carries heat upwards. In our model the liquid peaks at about 71 °C, some 9 m above the gas inlet, and leaves at about 53 °C.',
+  w:{0:'The lean solvent enters at 40 °C and warms up on its way down.',2:'The rich solvent is warm, about 53 °C in our model, but the incoming gas has already cooled it.',3:'Absorbing 4.2 t/h of CO₂ releases about 2.2 MW of heat.'}},
+ {q:'Your client asks for 99 % instead of 95 % capture. With MEA, what grows the most?',
+  o:['The minimum solvent flow','The packed height','The reboiler heat per tonne of CO₂','The column diameter'],a:1,
+  e:'NTU grows from 3.1 to 4.8, about +50 %, because the last per cent is removed where the driving force is smallest. The minimum solvent flow grows by only 4 % (68 to 71 t/h), and the diameter is set by the gas flow, which does not change.',
+  w:{0:'Only about +4 %: the pinch is at the rich end, which hardly changes.',2:'Per tonne of CO₂ the reboiler heat barely changes: same solvent, same loadings.',3:'The diameter is set by the gas flow, which is the same.'}}
 ];
 const COL=['#E69F00','#56B4E9','#2BB58A','#E08DBA'],L='ABCD';
 const $=id=>document.getElementById(id);
 let n=parseInt(new URLSearchParams(location.search).get('q'),10);if(!(n>=1&&n<=Q.length))n=1;
 const it=Q[n-1];let pick=-1;
-document.title=`Absorption I · Vote ${n}`;
+document.title=`Absorption · Vote ${n}`;
 $('nav').innerHTML=Q.map((_,i)=>`<a href="?q=${i+1}"${i+1===n?' aria-current="page"':''}>${i+1}</a>`).join('');
 $('q').textContent=it.q;
 if(it.fig)$('fig').innerHTML=`<img class="fig" src="${it.fig}" alt="${it.figAlt}">`;
@@ -107,7 +136,7 @@ function showAns(){
 }
 if(it.pi){$('hintReveal').textContent='Vote alone first, then argue with your neighbour and vote again. Open the answer only once your lecturer has revealed it.';$('hintReveal').hidden=false}
 $('prev').href=n>1?`?q=${n-1}`:'../';$('prev').textContent=n>1?'← Previous':'← Explorer';
-$('nextQ').href=n<Q.length?`?q=${n+1}`:'../water/';$('nextQ').textContent=n<Q.length?'Next question →':'Open the water explorer →';
+$('nextQ').href=n<Q.length?`?q=${n+1}`:'../amine/';$('nextQ').textContent=n<Q.length?'Next question →':'Open the MEA explorer →';
 }
 </script>
 </body>
